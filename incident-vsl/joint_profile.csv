@@ -1,0 +1,16 @@
+request_s,strategy_id,cohort,n_cases,n_joint,joint_rate
+810,V1,residual_congestion,15,10,0.6666666666666666
+810,V4,residual_congestion,15,13,0.8666666666666667
+810,V5,residual_congestion,15,12,0.8
+900,V1,residual_congestion,15,11,0.7333333333333333
+900,V4,residual_congestion,15,12,0.8
+900,V5,residual_congestion,15,11,0.7333333333333333
+1130,V1,residual_congestion,15,11,0.7333333333333333
+1130,V4,residual_congestion,15,12,0.8
+1130,V5,residual_congestion,15,11,0.7333333333333333
+1440,V1,residual_congestion,15,11,0.7333333333333333
+1440,V4,residual_congestion,15,12,0.8
+1440,V5,residual_congestion,15,11,0.7333333333333333
+1800,V1,residual_congestion,15,10,0.6666666666666666
+1800,V4,residual_congestion,15,11,0.7333333333333333
+1800,V5,residual_congestion,15,11,0.7333333333333333

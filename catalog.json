@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "encoding": "UTF-8",
+  "table_format": "CSV",
+  "path_base": "Catalog paths are relative to the repository root. Table and figure paths in each metadata file are relative to its directory.",
+  "dictionary": "DATA_DICTIONARY.md",
+  "validation": "python3 validate.py",
+  "experiments": [
+    {
+      "id": "incident-vsl",
+      "name": {
+        "zh": "事故解除后的动态限速与拥堵消散",
+        "en": "Variable speed limits and incident recovery"
+      },
+      "metadata": "incident-vsl/metadata.json",
+      "readme": {
+        "zh": "incident-vsl/README.md",
+        "en": "incident-vsl/README.en.md"
+      },
+      "observations": "incident-vsl/paired.csv",
+      "rows": 270
+    },
+    {
+      "id": "ghost-grid-expanded",
+      "name": {
+        "zh": "加塞型司机占比、断面流量与拥堵波",
+        "en": "Gap acceptance, midpoint flow and congestion waves"
+      },
+      "metadata": "ghost-grid-expanded/metadata.json",
+      "readme": {
+        "zh": "ghost-grid-expanded/README.md",
+        "en": "ghost-grid-expanded/README.en.md"
+      },
+      "observations": "ghost-grid-expanded/runs.csv",
+      "rows": 2240
+    }
+  ]
+}

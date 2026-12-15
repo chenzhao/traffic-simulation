@@ -1,0 +1,582 @@
+{
+  "schema_version": 2,
+  "experiment_id": "incident-vsl",
+  "name": {
+    "zh": "事故解除后的动态限速与拥堵消散",
+    "en": "Variable speed limits and incident recovery"
+  },
+  "simulator": {
+    "name": "SUMO",
+    "version": "1.28.0",
+    "step_s": 0.5
+  },
+  "road": {
+    "length_km": 12,
+    "lanes": 3
+  },
+  "observations": "paired.csv",
+  "design": {
+    "demand_veh_h": [
+      3000,
+      4800,
+      5200,
+      5500,
+      5700,
+      6000
+    ],
+    "incident_duration_min": [
+      5,
+      10,
+      20
+    ],
+    "request_s": [
+      810,
+      900,
+      1130,
+      1440,
+      1800
+    ],
+    "case_count": 90,
+    "seeds_per_case": 3,
+    "seed_rule": "Start at first_seed and take two more cyclically within 201 to 205. Identical replicas count once.",
+    "unit": "One strategy vs natural recovery per demand, duration and command time."
+  },
+  "strategies": {
+    "V1": "SPECIALIST",
+    "V4": "SPECIALIST-Dynamic",
+    "V5": "SPECIALIST-Delay"
+  },
+  "plotted_strategy_ids": ["V1", "V4"],
+  "baseline": "Natural recovery from the same incident",
+  "cohorts": {
+    "all": "All 90 cases per strategy, including inactive cases.",
+    "residual_congestion": "natural_recovery_s > 0. The same 75 cases per strategy.",
+    "activated": "activated == 1. Selection varies by strategy."
+  },
+  "legacy_columns": {
+    "q": "demand_veh_h",
+    "minutes": "incident_duration_min",
+    "arm": "strategy_id",
+    "n": "n_cases",
+    "earlier_s": "recovery_time_saved_s",
+    "saved_h": "delay_saved_vehicle_h",
+    "active": "n_active",
+    "joint": "joint_rate"
+  },
+  "tables": {
+    "activation.csv": {
+      "columns": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "n_active"
+      ],
+      "rows": 54,
+      "primary_key": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "delay.csv": {
+      "columns": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "delay_saved_vehicle_h"
+      ],
+      "rows": 54,
+      "primary_key": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "delay_profile.csv": {
+      "columns": [
+        "request_s",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "delay_saved_vehicle_h",
+        "natural_delay_vehicle_h",
+        "controlled_delay_vehicle_h",
+        "delay_saved_pct"
+      ],
+      "rows": 15,
+      "primary_key": [
+        "request_s",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "residual_congestion"
+    },
+    "joint.csv": {
+      "columns": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "n_joint",
+        "joint_rate"
+      ],
+      "rows": 54,
+      "primary_key": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "joint_profile.csv": {
+      "columns": [
+        "request_s",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "n_joint",
+        "joint_rate"
+      ],
+      "rows": 15,
+      "primary_key": [
+        "request_s",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "residual_congestion"
+    },
+    "paired.csv": {
+      "columns": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "request_s",
+        "strategy_id",
+        "first_seed",
+        "stop_s",
+        "release_s",
+        "vehicles",
+        "residual_congestion",
+        "activated",
+        "status",
+        "limit_duration_s",
+        "natural_recovery_s",
+        "controlled_recovery_s",
+        "natural_delay_vehicle_h",
+        "controlled_delay_vehicle_h",
+        "recovery_time_saved_s",
+        "delay_saved_vehicle_h",
+        "both_improved",
+        "recovery_saved_at_45_s",
+        "recovery_saved_at_66_s",
+        "forecast_trials"
+      ],
+      "rows": 270,
+      "primary_key": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "request_s",
+        "strategy_id"
+      ],
+      "role": "observations",
+      "population": "all"
+    },
+    "recovery.csv": {
+      "columns": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "recovery_time_saved_s",
+        "natural_recovery_s",
+        "controlled_recovery_s"
+      ],
+      "rows": 54,
+      "primary_key": [
+        "demand_veh_h",
+        "incident_duration_min",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "recovery_profile.csv": {
+      "columns": [
+        "request_s",
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "recovery_time_saved_s",
+        "natural_recovery_s",
+        "controlled_recovery_s",
+        "recovery_saved_pct"
+      ],
+      "rows": 15,
+      "primary_key": [
+        "request_s",
+        "strategy_id"
+      ],
+      "role": "aggregate",
+      "population": "residual_congestion"
+    },
+    "summary.csv": {
+      "columns": [
+        "strategy_id",
+        "cohort",
+        "n_cases",
+        "n_active",
+        "recovery_time_saved_s",
+        "delay_saved_vehicle_h",
+        "n_joint",
+        "joint_rate",
+        "n_delay_increased",
+        "n_recovery_slower"
+      ],
+      "rows": 9,
+      "primary_key": [
+        "strategy_id",
+        "cohort"
+      ],
+      "role": "aggregate",
+      "population": "see cohort"
+    }
+  },
+  "fields": {
+    "demand_veh_h": {
+      "type": "integer",
+      "unit": "vehicles/hour",
+      "definition": "Requested entry rate across all lanes before 3300 s.",
+      "minimum": 0,
+      "enum": [
+        3000,
+        4800,
+        5200,
+        5500,
+        5700,
+        6000
+      ]
+    },
+    "incident_duration_min": {
+      "type": "integer",
+      "unit": "minutes",
+      "definition": "Actual right-lane blockage duration.",
+      "minimum": 0,
+      "enum": [
+        5,
+        10,
+        20
+      ]
+    },
+    "request_s": {
+      "type": "integer",
+      "unit": "seconds",
+      "definition": "Simulation time of the stop command.",
+      "minimum": 0,
+      "enum": [
+        810,
+        900,
+        1130,
+        1440,
+        1800
+      ]
+    },
+    "strategy_id": {
+      "type": "string",
+      "unit": "identifier",
+      "definition": "Version key in strategies.",
+      "enum": [
+        "V1",
+        "V4",
+        "V5"
+      ]
+    },
+    "first_seed": {
+      "type": "integer",
+      "unit": "identifier",
+      "definition": "First of three equivalent seeds for this case.",
+      "minimum": 201,
+      "maximum": 205
+    },
+    "stop_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Simulation time when the vehicle stopped."
+    },
+    "release_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Simulation time when the lane reopened."
+    },
+    "vehicles": {
+      "type": "integer",
+      "unit": "vehicles",
+      "definition": "Vehicles reaching the exit in each branch.",
+      "minimum": 0
+    },
+    "residual_congestion": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "Natural recovery time is strictly positive.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "activated": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "At least one speed limit was issued.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "status": {
+      "type": "string",
+      "unit": "category",
+      "definition": "No trigger, no feasible plan, declined candidate or actual control.",
+      "enum": [
+        "no_trigger",
+        "no_plan",
+        "declined",
+        "active"
+      ]
+    },
+    "limit_duration_s": {
+      "type": "integer",
+      "unit": "seconds",
+      "definition": "Cumulative time with a nonempty control zone.",
+      "minimum": 0
+    },
+    "forecast_trials": {
+      "type": "integer",
+      "unit": "trials",
+      "definition": "Internal forecast simulations, excluded from case counts.",
+      "minimum": 0
+    },
+    "natural_recovery_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Time from reopening to recovery without intervention. Arithmetic mean in aggregates.",
+      "minimum": 0
+    },
+    "controlled_recovery_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Time from reopening to recovery with the strategy. Arithmetic mean in aggregates.",
+      "minimum": 0
+    },
+    "natural_delay_vehicle_h": {
+      "type": "number",
+      "unit": "vehicle-hours",
+      "definition": "Total delay including entry waiting without intervention."
+    },
+    "controlled_delay_vehicle_h": {
+      "type": "number",
+      "unit": "vehicle-hours",
+      "definition": "Total delay including entry waiting with the strategy."
+    },
+    "recovery_time_saved_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "natural_recovery_s - controlled_recovery_s. Arithmetic mean in aggregates.",
+      "higher_is_better": true
+    },
+    "delay_saved_vehicle_h": {
+      "type": "number",
+      "unit": "vehicle-hours",
+      "definition": "natural_delay_vehicle_h - controlled_delay_vehicle_h. Arithmetic mean in aggregates. Inputs rounded separately to 7 decimals.",
+      "higher_is_better": true
+    },
+    "recovery_saved_at_45_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Recovery time saved using the 45 km/h evaluation threshold."
+    },
+    "recovery_saved_at_66_s": {
+      "type": "number",
+      "unit": "seconds",
+      "definition": "Recovery time saved using the 66 km/h evaluation threshold."
+    },
+    "both_improved": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "recovery_time_saved_s > 0 AND delay_saved_vehicle_h > 0.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "cohort": {
+      "type": "string",
+      "unit": "category",
+      "definition": "Inclusion rule from cohorts.",
+      "enum": [
+        "all",
+        "residual_congestion",
+        "activated"
+      ]
+    },
+    "n_cases": {
+      "type": "integer",
+      "unit": "cases",
+      "definition": "Number of unique demand, duration and time combinations in the denominator.",
+      "minimum": 0
+    },
+    "n_active": {
+      "type": "integer",
+      "unit": "cases",
+      "definition": "Cases where a speed limit was issued.",
+      "minimum": 0
+    },
+    "n_joint": {
+      "type": "integer",
+      "unit": "cases",
+      "definition": "Cases with both_improved equal to one.",
+      "minimum": 0
+    },
+    "joint_rate": {
+      "type": "number",
+      "unit": "fraction",
+      "definition": "n_joint / n_cases.",
+      "minimum": 0,
+      "maximum": 1,
+      "higher_is_better": true
+    },
+    "n_delay_increased": {
+      "type": "integer",
+      "unit": "cases",
+      "definition": "Cases with delay_saved_vehicle_h < 0.",
+      "minimum": 0
+    },
+    "n_recovery_slower": {
+      "type": "integer",
+      "unit": "cases",
+      "definition": "Cases with recovery_time_saved_s < 0.",
+      "minimum": 0
+    },
+    "recovery_saved_pct": {
+      "type": "number",
+      "unit": "percent",
+      "definition": "100 × (1 − mean controlled_recovery_s / mean natural_recovery_s) for the same 15 cases per command time.",
+      "higher_is_better": true
+    },
+    "delay_saved_pct": {
+      "type": "number",
+      "unit": "percent",
+      "definition": "100 × (1 − mean controlled_delay_vehicle_h / mean natural_delay_vehicle_h) for the same 15 cases per command time.",
+      "higher_is_better": true
+    }
+  },
+  "figures": {
+    "recovery_profile": {
+      "sources": [
+        "recovery_profile.csv"
+      ],
+      "zh": {
+        "file": "recovery_profile.svg",
+        "title": "散堵用时缩短比例",
+        "description": "SPECIALIST 与 SPECIALIST-Dynamic 相对自然恢复的散堵用时缩短比例。每个事故时刻使用相同的 15 个场景，表格列出放行至散堵的平均秒数。"
+      },
+      "en": {
+        "file": "recovery_profile.en.svg",
+        "title": "Reduction in recovery time",
+        "description": "Reduction in recovery time relative to natural recovery for SPECIALIST and SPECIALIST-Dynamic. Each point covers 15 matched cases. The table shows mean recovery time in seconds."
+      }
+    },
+    "delay_profile": {
+      "sources": [
+        "delay_profile.csv"
+      ],
+      "zh": {
+        "file": "delay_profile.svg",
+        "title": "总延误减少比例",
+        "description": "SPECIALIST 与 SPECIALIST-Dynamic 相对自然恢复的总延误减少比例。每个事故时刻使用相同的 15 个场景，表格列出每个场景的平均总延误（车·小时）。"
+      },
+      "en": {
+        "file": "delay_profile.en.svg",
+        "title": "Reduction in total delay",
+        "description": "Reduction in total delay relative to natural recovery for SPECIALIST and SPECIALIST-Dynamic. Each point covers 15 matched cases. The table shows mean total delay per scenario in vehicle-hours."
+      }
+    },
+    "joint_profile": {
+      "sources": [
+        "joint_profile.csv",
+        "recovery_profile.csv"
+      ],
+      "zh": {
+        "file": "joint_profile.svg",
+        "title": "各事故时刻的双指标改善率",
+        "description": "每个时刻 15 个放行后仍有拥堵的场景。SPECIALIST-Dynamic 有 11 至 13 次同时提前散堵和减少总延误。图下列出不限速和各策略从放行到散堵的平均秒数。"
+      },
+      "en": {
+        "file": "joint_profile.en.svg",
+        "title": "Both outcomes improved by incident time",
+        "description": "SPECIALIST-Dynamic improved both outcomes in 11 to 13 of the 15 cases with residual congestion at each time. The table gives mean seconds from reopening to recovery with and without control."
+      }
+    },
+    "recovery_heatmap": {
+      "sources": [
+        "recovery.csv",
+        "activation.csv"
+      ],
+      "zh": {
+        "file": "recovery_heatmap.svg",
+        "title": "各流量和时长的平均提前散堵时间",
+        "description": "每格平均 5 个时刻的提前秒数，负数表示更慢，横线表示均未限速。左栏为不追加限速时从放行到散堵的平均秒数。"
+      },
+      "en": {
+        "file": "recovery_heatmap.en.svg",
+        "title": "Recovery time saved by demand and duration",
+        "description": "Mean seconds saved over five start times. Negative means slower recovery. Dashes mean no activation. The left panel shows mean recovery time in seconds without variable speed limits."
+      }
+    },
+    "delay_heatmap": {
+      "sources": [
+        "delay.csv",
+        "activation.csv",
+        "recovery.csv"
+      ],
+      "zh": {
+        "file": "delay_heatmap.svg",
+        "title": "各流量和时长的平均延误节省",
+        "description": "每格平均 5 个时刻节省的车·小时，负数表示延误增加，横线表示均未限速。左栏为不追加限速时从放行到散堵的平均秒数。"
+      },
+      "en": {
+        "file": "delay_heatmap.en.svg",
+        "title": "Total delay saved by demand and duration",
+        "description": "Mean vehicle-hours saved over five start times. Negative means increased delay. Dashes mean no activation. The left panel shows mean recovery time in seconds without variable speed limits."
+      }
+    },
+    "joint_heatmap": {
+      "sources": [
+        "joint.csv",
+        "activation.csv",
+        "recovery.csv"
+      ],
+      "zh": {
+        "file": "joint_heatmap.svg",
+        "title": "各流量和时长的双指标改善率",
+        "description": "每格 5 个事故时刻。占道 5 或 10 分钟且放行后仍拥堵时，图中两种策略均为 100%。横线表示均未限速。左栏为不追加限速时从放行到散堵的平均秒数。"
+      },
+      "en": {
+        "file": "joint_heatmap.en.svg",
+        "title": "Both outcomes improved by demand and duration",
+        "description": "Five start times per cell. Both strategies improved both outcomes in every case with residual congestion after 5 or 10 minutes of blockage. Dashes mean no activation. The left panel shows mean recovery time in seconds without variable speed limits."
+      }
+    }
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "schema_version": 2,
+  "experiment_id": "ghost-grid-expanded",
+  "name": {
+    "zh": "加塞型司机占比、断面流量与拥堵波",
+    "en": "Gap acceptance, midpoint flow and congestion waves"
+  },
+  "simulator": {
+    "name": "SUMO",
+    "version": "1.28.0",
+    "step_s": 0.5
+  },
+  "road": {
+    "length_km": 12,
+    "lanes": 3
+  },
+  "observations": "runs.csv",
+  "design": {
+    "demand_veh_h": [
+      6000,
+      6100,
+      6200,
+      6300,
+      6400,
+      6500,
+      6600,
+      6700,
+      6800,
+      6900,
+      7000,
+      7100,
+      7200,
+      7300,
+      7400,
+      7500
+    ],
+    "demand_step_veh_h": 100,
+    "aggressive_share_pct": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220
+    ],
+    "run_count": 2240,
+    "warmup_s": 600,
+    "measurement_s": 600,
+    "profile_max_demand_veh_h": 6400
+  },
+  "bootstrap": {
+    "unit": "seed",
+    "statistic": "Mean of five equally weighted demands per seed",
+    "replicates": 10000,
+    "seed": 20261215,
+    "sorted_indices_zero_based": [
+      249,
+      9749
+    ],
+    "confidence": 0.95
+  },
+  "legacy_columns": {
+    "q": "demand_veh_h",
+    "p": "aggressive_share_pct",
+    "n": "n_runs",
+    "flow": "flow_veh_h",
+    "flow_h": "flow_veh_h",
+    "wave": "wave_rate",
+    "backlog": "n_backlog",
+    "seeds": "n_seeds"
+  },
+  "tables": {
+    "backlog.csv": {
+      "columns": [
+        "demand_veh_h",
+        "aggressive_share_pct",
+        "n_runs",
+        "n_backlog"
+      ],
+      "rows": 112,
+      "primary_key": [
+        "demand_veh_h",
+        "aggressive_share_pct"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "flow.csv": {
+      "columns": [
+        "demand_veh_h",
+        "aggressive_share_pct",
+        "n_runs",
+        "flow_veh_h"
+      ],
+      "rows": 112,
+      "primary_key": [
+        "demand_veh_h",
+        "aggressive_share_pct"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "flow_profile.csv": {
+      "columns": [
+        "aggressive_share_pct",
+        "n_seeds",
+        "n_runs",
+        "flow_veh_h",
+        "flow_veh_h_low",
+        "flow_veh_h_high"
+      ],
+      "rows": 7,
+      "primary_key": [
+        "aggressive_share_pct"
+      ],
+      "role": "aggregate",
+      "population": "demand_veh_h <= 6400"
+    },
+    "runs.csv": {
+      "columns": [
+        "demand_veh_h",
+        "aggressive_share_pct",
+        "seed",
+        "actual_share_pct",
+        "flow_veh_h",
+        "wave_detected",
+        "persistent_backlog",
+        "entered_veh_h",
+        "waiting_600",
+        "waiting_900",
+        "waiting_1200",
+        "lane_changes",
+        "small_gap_changes",
+        "wave_at_45",
+        "wave_at_60"
+      ],
+      "rows": 2240,
+      "primary_key": [
+        "demand_veh_h",
+        "aggressive_share_pct",
+        "seed"
+      ],
+      "role": "observations",
+      "population": "all"
+    },
+    "wave.csv": {
+      "columns": [
+        "demand_veh_h",
+        "aggressive_share_pct",
+        "n_runs",
+        "n_wave",
+        "wave_rate"
+      ],
+      "rows": 112,
+      "primary_key": [
+        "demand_veh_h",
+        "aggressive_share_pct"
+      ],
+      "role": "aggregate",
+      "population": "all"
+    },
+    "wave_profile.csv": {
+      "columns": [
+        "aggressive_share_pct",
+        "n_seeds",
+        "n_runs",
+        "wave_rate",
+        "wave_rate_low",
+        "wave_rate_high"
+      ],
+      "rows": 7,
+      "primary_key": [
+        "aggressive_share_pct"
+      ],
+      "role": "aggregate",
+      "population": "demand_veh_h <= 6400"
+    }
+  },
+  "fields": {
+    "demand_veh_h": {
+      "type": "integer",
+      "unit": "vehicles/hour",
+      "definition": "Requested entry rate across all lanes.",
+      "minimum": 6000,
+      "maximum": 7500
+    },
+    "aggressive_share_pct": {
+      "type": "integer",
+      "unit": "percent",
+      "definition": "Target share accepting smaller gaps.",
+      "minimum": 0,
+      "maximum": 100,
+      "enum": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "identifier",
+      "definition": "Matched random seed.",
+      "minimum": 201,
+      "maximum": 220
+    },
+    "actual_share_pct": {
+      "type": "number",
+      "unit": "percent",
+      "definition": "Actual assigned share of the requested vehicles, rounded to three decimals.",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "flow_veh_h": {
+      "type": "number",
+      "unit": "vehicles/hour",
+      "definition": "Ten-minute count at 6 km multiplied by six, averaged for aggregate rows.",
+      "higher_is_better": true,
+      "minimum": 0
+    },
+    "wave_detected": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "At least one qualifying upstream wave under the 55 km/h threshold.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "wave_at_45": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "Wave detection with the 45 km/h threshold.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "wave_at_60": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "Wave detection with the 60 km/h threshold.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "persistent_backlog": {
+      "type": "integer",
+      "unit": "flag",
+      "definition": "Entry queue grew by at least 10 in both halves and net growth reached 3% of requests.",
+      "minimum": 0,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "entered_veh_h": {
+      "type": "integer",
+      "unit": "vehicles/hour",
+      "definition": "Entries during measurement multiplied by six.",
+      "minimum": 0
+    },
+    "waiting_600": {
+      "type": "integer",
+      "unit": "vehicles",
+      "definition": "Waiting at entry at 600 s.",
+      "minimum": 0
+    },
+    "waiting_900": {
+      "type": "integer",
+      "unit": "vehicles",
+      "definition": "Waiting at entry at 900 s.",
+      "minimum": 0
+    },
+    "waiting_1200": {
+      "type": "integer",
+      "unit": "vehicles",
+      "definition": "Waiting at entry at 1200 s.",
+      "minimum": 0
+    },
+    "lane_changes": {
+      "type": "integer",
+      "unit": "events",
+      "definition": "Lane changes from 2 to 10 km during measurement.",
+      "minimum": 0
+    },
+    "small_gap_changes": {
+      "type": "integer",
+      "unit": "events",
+      "definition": "Lane changes with follower gap below a positive reported secure gap.",
+      "minimum": 0
+    },
+    "n_runs": {
+      "type": "integer",
+      "unit": "runs",
+      "definition": "Number of runs included.",
+      "minimum": 0
+    },
+    "n_seeds": {
+      "type": "integer",
+      "unit": "seeds",
+      "definition": "Number of distinct paired seeds.",
+      "minimum": 0
+    },
+    "n_wave": {
+      "type": "integer",
+      "unit": "runs",
+      "definition": "Runs with a qualifying wave.",
+      "minimum": 0
+    },
+    "n_backlog": {
+      "type": "integer",
+      "unit": "runs",
+      "definition": "Runs with persistent entry backlog.",
+      "minimum": 0
+    },
+    "wave_rate": {
+      "type": "number",
+      "unit": "fraction",
+      "definition": "Fraction of runs with a wave, with equal weights by demand.",
+      "minimum": 0,
+      "maximum": 1,
+      "higher_is_better": false
+    },
+    "wave_rate_low": {
+      "type": "number",
+      "unit": "fraction",
+      "definition": "Lower 95% bootstrap endpoint for wave_rate.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "wave_rate_high": {
+      "type": "number",
+      "unit": "fraction",
+      "definition": "Upper 95% bootstrap endpoint for wave_rate.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "flow_veh_h_low": {
+      "type": "number",
+      "unit": "vehicles/hour",
+      "definition": "Lower 95% bootstrap endpoint for flow_veh_h."
+    },
+    "flow_veh_h_high": {
+      "type": "number",
+      "unit": "vehicles/hour",
+      "definition": "Upper 95% bootstrap endpoint for flow_veh_h."
+    }
+  },
+  "figures": {
+    "flow_profile": {
+      "sources": [
+        "flow_profile.csv"
+      ],
+      "zh": {
+        "file": "flow_profile.svg",
+        "title": "加塞型司机占比与平均断面流量",
+        "description": "入口需求 6000–6400 辆/h，目标占比从 0% 到 30% 时平均流量由 6186 降至 5373 辆/h。误差线为 95% 置信区间。"
+      },
+      "en": {
+        "file": "flow_profile.en.svg",
+        "title": "Midpoint flow by driver mix",
+        "description": "At 6,000–6,400 veh/h, mean flow fell from 6,186 to 5,373 veh/h as the share rose from 0% to 30%. Bars show 95% confidence intervals."
+      }
+    },
+    "wave_profile": {
+      "sources": [
+        "wave_profile.csv"
+      ],
+      "zh": {
+        "file": "wave_profile.svg",
+        "title": "加塞型司机占比与拥堵波发生率",
+        "description": "入口需求 6000–6400 辆/h，目标占比从 0% 到 30% 时成波率从 3% 升至 93%。误差线为 95% 置信区间。"
+      },
+      "en": {
+        "file": "wave_profile.en.svg",
+        "title": "Wave incidence by driver mix",
+        "description": "At 6,000–6,400 veh/h, incidence rose from 3% to 93% across the driver mixes. Bars show 95% confidence intervals."
+      }
+    },
+    "flow_heatmap": {
+      "sources": [
+        "flow.csv",
+        "backlog.csv"
+      ],
+      "zh": {
+        "file": "flow_heatmap.svg",
+        "title": "各档需求和司机占比下的断面流量",
+        "description": "每格为 20 次的平均流量（辆/h）。绿色越深流量越高。圆点标出至少 11 次入口持续积压的组合。"
+      },
+      "en": {
+        "file": "flow_heatmap.en.svg",
+        "title": "Midpoint flow by demand and driver mix",
+        "description": "Each cell averages 20 runs in veh/h. Green means higher flow. Dots mark persistent entry queues in at least 11 runs."
+      }
+    },
+    "wave_heatmap": {
+      "sources": [
+        "wave.csv",
+        "backlog.csv"
+      ],
+      "zh": {
+        "file": "wave_heatmap.svg",
+        "title": "各档需求和司机占比下的成波率",
+        "description": "每格为 20 次实验中成波的百分比。红色越深成波率越高。圆点表示至少 11 次入口持续积压。"
+      },
+      "en": {
+        "file": "wave_heatmap.en.svg",
+        "title": "Wave incidence by demand and driver mix",
+        "description": "Each cell reports the percentage of 20 runs with a wave. Red means higher incidence. Dots mark persistent entry queues in at least 11 runs."
+      }
+    }
+  }
+}
